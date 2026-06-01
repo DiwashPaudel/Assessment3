@@ -1,0 +1,116 @@
+@page
+@model Assessment3.Pages.Cart.IndexModel
+@{
+    ViewData["Title"] = "Your Cart";
+}
+
+<div class="max-w-4xl mx-auto px-4 py-10">
+    <h1 class="text-3xl font-extrabold text-gray-900 mb-8">🛒 Your Cart</h1>
+
+    <div id="cart-empty" class="hidden text-center py-20 text-gray-400">
+        <div class="text-6xl mb-4">🛒</div>
+        <p class="text-xl mb-4">Your cart is empty.</p>
+        <a asp-page="/Menu/Index" class="bg-orange-500 text-white px-6 py-3 rounded-full font-semibold hover:bg-orange-700 transition">Browse Menu</a>
+    </div>
+
+    <div id="cart-content" class="hidden">
+        <div class="bg-white rounded-2xl shadow overflow-hidden mb-6">
+            <div id="cart-items" class="divide-y divide-gray-100"></div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow p-6 mb-6">
+            <div class="flex justify-between text-gray-600 mb-2">
+                <span>Subtotal</span>
+                <span id="subtotal">$0.00</span>
+            </div>
+            <div class="flex justify-between text-gray-600 mb-2">
+                <span>Delivery Fee</span>
+                <span>$3.00</span>
+            </div>
+            <div class="border-t pt-3 flex justify-between font-extrabold text-xl text-gray-900">
+                <span>Total</span>
+                <span id="total">$0.00</span>
+            </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-4">
+            <a asp-page="/Menu/Index" class="flex-1 text-center border-2 border-orange-500 text-orange-500 py-3 rounded-xl font-semibold hover:bg-orange-50 transition">
+                ← Continue Shopping
+            </a>
+            <a asp-page="/Checkout/Index" id="checkout-btn"
+               class="flex-1 text-center bg-orange-500 text-white py-3 rounded-xl font-semibold hover:bg-orange-700 transition">
+                Proceed to Checkout →
+            </a>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function renderCart() {
+            var cart = JSON.parse(localStorage.getItem('cart') || '[]');
+            var emptyDiv = document.getElementById('cart-empty');
+            var contentDiv = document.getElementById('cart-content');
+            var itemsDiv = document.getElementById('cart-items');
+
+            if (cart.length === 0) {
+                emptyDiv.classList.remove('hidden');
+                contentDiv.classList.add('hidden');
+                return;
+            }
+
+            emptyDiv.classList.add('hidden');
+            contentDiv.classList.remove('hidden');
+
+            itemsDiv.innerHTML = '';
+            var subtotal = 0;
+            cart.forEach(function(item) {
+                subtotal += item.price * item.quantity;
+                itemsDiv.innerHTML += '<div class="flex items-center gap-4 p-4">' +
+                    '<img src="' + (item.imageUrl || '') + '" onerror="this.src=\'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=100\'" class="w-16 h-16 rounded-xl object-cover" />' +
+                    '<div class="flex-1">' +
+                        '<p class="font-bold text-gray-800">' + item.name + '</p>' +
+                        '<p class="text-orange-600 font-semibold">$' + parseFloat(item.price).toFixed(2) + '</p>' +
+                    '</div>' +
+                    '<div class="flex items-center gap-2">' +
+                        '<button onclick="changeQty(' + item.menuItemId + ', -1)" class="w-8 h-8 rounded-full border-2 border-gray-300 font-bold hover:border-orange-500 hover:text-orange-500 transition">-</button>' +
+                        '<span class="w-8 text-center font-bold">' + item.quantity + '</span>' +
+                        '<button onclick="changeQty(' + item.menuItemId + ', 1)" class="w-8 h-8 rounded-full border-2 border-gray-300 font-bold hover:border-orange-500 hover:text-orange-500 transition">+</button>' +
+                    '</div>' +
+                    '<p class="font-bold text-gray-800 w-20 text-right">$' + (item.price * item.quantity).toFixed(2) + '</p>' +
+                    '<button onclick="removeItem(' + item.menuItemId + ')" class="text-red-400 hover:text-red-600 ml-2">' +
+                        '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>' +
+                    '</button>' +
+                '</div>';
+            });
+
+            document.getElementById('subtotal').textContent = '$' + subtotal.toFixed(2);
+            document.getElementById('total').textContent = '$' + (subtotal + 3).toFixed(2);
+
+            var total = cart.reduce(function(s, i) { return s + i.quantity; }, 0);
+            var badge = document.getElementById('cart-count');
+            badge.textContent = total;
+            total > 0 ? badge.classList.remove('hidden') : badge.classList.add('hidden');
+        }
+
+        function changeQty(id, delta) {
+            var cart = JSON.parse(localStorage.getItem('cart') || '[]');
+            var idx = cart.findIndex(function(i) { return i.menuItemId === id; });
+            if (idx >= 0) {
+                cart[idx].quantity += delta;
+                if (cart[idx].quantity <= 0) cart.splice(idx, 1);
+            }
+            localStorage.setItem('cart', JSON.stringify(cart));
+            renderCart();
+        }
+
+        function removeItem(id) {
+            var cart = JSON.parse(localStorage.getItem('cart') || '[]');
+            cart = cart.filter(function(i) { return i.menuItemId !== id; });
+            localStorage.setItem('cart', JSON.stringify(cart));
+            renderCart();
+        }
+
+        renderCart();
+    </script>
+}

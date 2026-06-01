@@ -1,0 +1,107 @@
+@page "{id:int}"
+@model Assessment3.Pages.Orders.DetailsModel
+@using Assessment3.Models
+@{
+    ViewData["Title"] = $"Order #{Model.Order?.Id}";
+}
+
+<div class="max-w-3xl mx-auto px-4 py-10">
+    @if (Model.Order == null)
+    {
+        <div class="text-center py-20">
+            <p class="text-gray-500 text-xl">Order not found.</p>
+            <a asp-page="/Orders/Index" class="text-orange-500 hover:underline mt-4 inline-block">← Back to Orders</a>
+        </div>
+    }
+    else
+    {
+        var statusColor = Model.Order.Status switch {
+            OrderStatus.Pending => "bg-yellow-100 text-yellow-800",
+            OrderStatus.Confirmed => "bg-blue-100 text-blue-800",
+            OrderStatus.Preparing => "bg-purple-100 text-purple-800",
+            OrderStatus.Ready => "bg-green-100 text-green-800",
+            OrderStatus.Delivered => "bg-gray-100 text-gray-700",
+            OrderStatus.Cancelled => "bg-red-100 text-red-700",
+            _ => "bg-gray-100 text-gray-700"
+        };
+
+        <div class="flex items-center gap-4 mb-8">
+            <a asp-page="/Orders/Index" class="text-orange-500 hover:underline text-sm">← My Orders</a>
+            <h1 class="text-3xl font-extrabold text-gray-900">Order #@Model.Order.Id</h1>
+            <span class="@statusColor px-3 py-1 rounded-full text-sm font-semibold">@Model.Order.Status</span>
+        </div>
+
+        <!-- Status Timeline -->
+        <div class="bg-white rounded-2xl shadow p-6 mb-6">
+            <h2 class="font-bold text-gray-800 mb-4">Order Progress</h2>
+            <div class="flex items-center justify-between relative">
+                <div class="absolute left-0 right-0 top-4 h-1 bg-gray-200 z-0"></div>
+                @{
+                    var statuses = new[] { OrderStatus.Pending, OrderStatus.Confirmed, OrderStatus.Preparing, OrderStatus.Ready, OrderStatus.Delivered };
+                    var currentIdx = Array.IndexOf(statuses, Model.Order.Status);
+                }
+                @for (int i = 0; i < statuses.Length; i++)
+                {
+                    var active = i <= currentIdx && Model.Order.Status != OrderStatus.Cancelled;
+                    <div class="flex flex-col items-center z-10 relative">
+                        <div class="w-8 h-8 rounded-full @(active ? "bg-orange-500" : "bg-gray-300") flex items-center justify-center text-white text-xs font-bold mb-1">
+                            @(active ? "✓" : (i + 1).ToString())
+                        </div>
+                        <span class="text-xs text-gray-600 text-center hidden sm:block">@statuses[i]</span>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- Order Items -->
+        <div class="bg-white rounded-2xl shadow p-6 mb-6">
+            <h2 class="font-bold text-gray-800 mb-4">Items Ordered</h2>
+            <div class="space-y-3">
+                @foreach (var oi in Model.Order.OrderItems)
+                {
+                    <div class="flex justify-between items-center py-2 border-b border-gray-100">
+                        <div>
+                            <p class="font-semibold text-gray-800">@oi.MenuItem?.Name</p>
+                            <p class="text-sm text-gray-500">$@oi.UnitPrice.ToString("0.00") each</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-gray-600">x@oi.Quantity</p>
+                            <p class="font-bold text-orange-600">$@oi.Subtotal.ToString("0.00")</p>
+                        </div>
+                    </div>
+                }
+            </div>
+            <div class="mt-4 pt-3 border-t">
+                <div class="flex justify-between text-gray-600 mb-1"><span>Subtotal</span><span>$@((Model.Order.TotalAmount - 3m).ToString("0.00"))</span></div>
+                <div class="flex justify-between text-gray-600 mb-1"><span>Delivery Fee</span><span>$3.00</span></div>
+                <div class="flex justify-between font-extrabold text-xl text-gray-900 mt-2 pt-2 border-t">
+                    <span>Total</span><span class="text-orange-600">$@Model.Order.TotalAmount.ToString("0.00")</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Delivery Info -->
+        <div class="bg-white rounded-2xl shadow p-6">
+            <h2 class="font-bold text-gray-800 mb-3">Delivery Information</h2>
+            <p class="text-gray-600"><span class="font-semibold">Address:</span> @Model.Order.DeliveryAddress</p>
+            @if (!string.IsNullOrEmpty(Model.Order.Notes))
+            {
+                <p class="text-gray-600 mt-1"><span class="font-semibold">Notes:</span> @Model.Order.Notes</p>
+            }
+            <p class="text-gray-600 mt-1"><span class="font-semibold">Placed:</span> @Model.Order.CreatedAt.ToLocalTime().ToString("dd MMM yyyy, h:mm tt")</p>
+        </div>
+    }
+</div>
+
+@if (Model.JustPlaced)
+{
+    @section Scripts {
+        <script>
+            // Clear cart immediately after a new order is placed
+            localStorage.removeItem('cart');
+            // Reset the nav badge to zero
+            var badge = document.getElementById('cart-count');
+            if (badge) { badge.textContent = '0'; badge.classList.add('hidden'); }
+        </script>
+    }
+}

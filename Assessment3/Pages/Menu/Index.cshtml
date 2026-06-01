@@ -1,0 +1,92 @@
+@page
+@model Assessment3.Pages.Menu.IndexModel
+@{
+    ViewData["Title"] = "Our Menu";
+}
+
+<div class="max-w-7xl mx-auto px-4 py-10">
+    <div class="text-center mb-8">
+        <h1 class="text-4xl font-extrabold text-gray-900">Our Menu</h1>
+        <p class="text-gray-500 mt-2">Every dish crafted with care and the finest ingredients</p>
+    </div>
+
+    <!-- Category Filter -->
+    <div class="flex flex-wrap gap-3 justify-center mb-10">
+        <a asp-page="/Menu/Index" class="px-5 py-2 rounded-full font-semibold border-2 @(Model.SelectedCategory == null ? "bg-orange-500 text-white border-orange-500" : "border-gray-300 text-gray-600 hover:border-orange-500") transition">
+            All
+        </a>
+        @foreach (var cat in Model.Categories)
+        {
+            <a asp-page="/Menu/Index" asp-route-category="@cat"
+               class="px-5 py-2 rounded-full font-semibold border-2 @(Model.SelectedCategory == cat ? "bg-orange-500 text-white border-orange-500" : "border-gray-300 text-gray-600 hover:border-orange-500") transition">
+                @cat
+            </a>
+        }
+    </div>
+
+    <!-- Menu Grid -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        @foreach (var item in Model.MenuItems)
+        {
+            <div class="bg-white rounded-2xl shadow hover:shadow-xl transition overflow-hidden group">
+                <div class="relative overflow-hidden h-52">
+                    <img src="@item.ImageUrl" alt="@item.Name"
+                         class="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+                         onerror="this.src='https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400'" />
+                    <span class="absolute top-3 left-3 bg-orange-500 text-white text-xs font-bold px-3 py-1 rounded-full">@item.Category</span>
+                    @if (!item.IsAvailable)
+                    {
+                        <div class="absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center">
+                            <span class="text-white font-bold text-lg">Unavailable</span>
+                        </div>
+                    }
+                </div>
+                <div class="p-5">
+                    <h3 class="font-bold text-gray-900 text-xl mb-1">@item.Name</h3>
+                    <p class="text-gray-500 text-sm mb-4 min-h-[40px]">@item.Description</p>
+                    <div class="flex items-center justify-between">
+                        <span class="text-orange-600 font-extrabold text-2xl">$@item.Price.ToString("0.00")</span>
+                        @if (item.IsAvailable)
+                        {
+                            <button onclick="addToCart(@item.Id, '@Html.Raw(item.Name.Replace("'", "\\'"))', @item.Price.ToString("F2", System.Globalization.CultureInfo.InvariantCulture), '@(item.ImageUrl ?? "")')"
+                                    class="bg-orange-500 text-white px-5 py-2 rounded-xl font-semibold hover:bg-orange-700 transition flex items-center gap-2">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" /></svg>
+                                Add to Cart
+                            </button>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    @if (!Model.MenuItems.Any())
+    {
+        <div class="text-center py-20 text-gray-400">
+            <div class="text-6xl mb-4">🍽️</div>
+            <p class="text-xl">No items in this category yet.</p>
+        </div>
+    }
+</div>
+
+<div id="toast" class="fixed bottom-6 right-6 bg-green-600 text-white px-5 py-3 rounded-xl shadow-lg hidden z-50">
+    ✅ Added to cart!
+</div>
+
+@section Scripts {
+    <script>
+        function addToCart(id, name, price, imageUrl) {
+            var cart = JSON.parse(localStorage.getItem('cart') || '[]');
+            var existing = cart.find(function(i) { return i.menuItemId === id; });
+            if (existing) { existing.quantity++; }
+            else { cart.push({ menuItemId: id, name: name, price: price, quantity: 1, imageUrl: imageUrl }); }
+            localStorage.setItem('cart', JSON.stringify(cart));
+            var total = cart.reduce(function(s, i) { return s + i.quantity; }, 0);
+            var badge = document.getElementById('cart-count');
+            badge.textContent = total; badge.classList.remove('hidden');
+            var toast = document.getElementById('toast');
+            toast.classList.remove('hidden');
+            setTimeout(function() { toast.classList.add('hidden'); }, 2000);
+        }
+    </script>
+}

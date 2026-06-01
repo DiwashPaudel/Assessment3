@@ -1,0 +1,53 @@
+@page
+@model Assessment3.Pages.Account.LoginModel
+@{
+    ViewData["Title"] = "Login";
+}
+
+<div class="min-h-[70vh] flex items-center justify-center px-4 py-10">
+    <div class="w-full max-w-md">
+        <div class="bg-white rounded-3xl shadow-xl p-8">
+            <div class="text-center mb-8">
+                <div class="text-5xl mb-3">🍽️</div>
+                <h1 class="text-2xl font-extrabold text-gray-900">Welcome Back</h1>
+                <p class="text-gray-500 text-sm mt-1">Sign in to your BiteLane account</p>
+            </div>
+
+            <form method="post">
+                @Html.AntiForgeryToken()
+                <div class="mb-4">
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">Email Address</label>
+                    <input asp-for="Email" type="email" placeholder="you@example.com" autocomplete="email"
+                           class="w-full border border-gray-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-400 transition" />
+                    <span asp-validation-for="Email" class="text-red-500 text-xs"></span>
+                </div>
+                <div class="mb-6">
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">Password</label>
+                    <input asp-for="Password" type="password" placeholder="••••••••" autocomplete="current-password"
+                           class="w-full border border-gray-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-400 transition" />
+                    <span asp-validation-for="Password" class="text-red-500 text-xs"></span>
+                </div>
+
+                @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+                {
+                    <div class="bg-red-50 border border-red-200 text-red-700 rounded-xl px-4 py-3 mb-4 text-sm">
+                        @Model.ErrorMessage
+                    </div>
+                }
+
+                <button type="submit" class="w-full bg-orange-500 text-white py-3 rounded-xl font-bold text-lg hover:bg-orange-700 transition">
+                    Sign In
+                </button>
+            </form>
+
+            <p class="text-center text-gray-500 text-sm mt-6">
+                Don't have an account?
+                <a asp-page="/Account/Register" class="text-orange-500 font-semibold hover:underline">Create one</a>
+            </p>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

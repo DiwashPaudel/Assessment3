@@ -1,3 +1,4 @@
 <Solution>
   <Project Path="Assessment3/Assessment3.csproj" />
+  <Project Path="BiteLaneMobile/BiteLaneMobile.csproj" />
 </Solution>

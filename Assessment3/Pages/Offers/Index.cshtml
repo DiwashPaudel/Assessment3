@@ -1,0 +1,187 @@
+@page
+@model Assessment3.Pages.Offers.IndexModel
+@{
+    ViewData["Title"] = "Offers & Deals";
+}
+
+<!-- Hero Banner -->
+<section class="bg-gradient-to-r from-red-600 via-orange-500 to-yellow-400 text-white py-16 px-4 text-center relative overflow-hidden">
+    <div class="absolute inset-0 opacity-10" style="background-image:url('https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=1200');background-size:cover;background-position:center"></div>
+    <div class="relative max-w-3xl mx-auto">
+        <span class="bg-white text-orange-600 font-extrabold text-xs px-4 py-1 rounded-full uppercase tracking-widest mb-4 inline-block">🔥 Limited Time</span>
+        <h1 class="text-4xl sm:text-6xl font-extrabold mb-4 leading-tight">Hot Deals &amp;<br/>Big Savings</h1>
+        <p class="text-lg text-orange-100 mb-6">Fresh offers every week — don't miss out on your favourite dishes for less.</p>
+        <a asp-page="/Menu/Index" class="bg-white text-orange-600 font-extrabold px-8 py-4 rounded-full text-lg hover:bg-orange-50 transition shadow-xl">
+            Order Now &amp; Save
+        </a>
+    </div>
+</section>
+
+<!-- Countdown Timer -->
+<section class="bg-gray-900 text-white py-6">
+    <div class="max-w-4xl mx-auto px-4 text-center">
+        <p class="text-orange-400 font-semibold text-sm uppercase tracking-widest mb-3">⏰ Deals reset in</p>
+        <div class="flex justify-center gap-4">
+            @foreach (var unit in new[] { ("hours", "id-h"), ("minutes", "id-m"), ("seconds", "id-s") })
+            {
+                <div class="bg-gray-800 rounded-2xl px-6 py-4 min-w-[80px]">
+                    <div id="@unit.Item2" class="text-4xl font-extrabold text-orange-400">00</div>
+                    <div class="text-xs text-gray-400 mt-1 uppercase">@unit.Item1</div>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- Promo Codes -->
+<section class="max-w-7xl mx-auto px-4 py-12">
+    <h2 class="text-2xl font-extrabold text-gray-900 mb-6">🎟️ Promo Codes</h2>
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-12">
+        @foreach (var promo in Model.PromoCodes)
+        {
+            <div class="bg-gradient-to-br @promo.Gradient border-2 border-dashed @promo.Border rounded-2xl p-5 flex flex-col gap-3">
+                <div class="flex items-center justify-between">
+                    <span class="text-2xl">@promo.Emoji</span>
+                    <span class="text-xs font-bold @promo.BadgeColor bg-white bg-opacity-60 px-2 py-1 rounded-full">@promo.ValidUntil</span>
+                </div>
+                <div>
+                    <p class="font-extrabold text-xl @promo.TextColor">@promo.Title</p>
+                    <p class="text-sm @promo.SubColor">@promo.Description</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <code class="flex-1 bg-white bg-opacity-70 font-bold @promo.TextColor text-center py-2 rounded-xl text-sm tracking-widest cursor-pointer"
+                          onclick="copyCode('@promo.Code', this)" title="Click to copy">@promo.Code</code>
+                    <button onclick="copyCode('@promo.Code', this)"
+                            class="bg-white bg-opacity-70 @promo.TextColor px-3 py-2 rounded-xl text-xs font-bold hover:bg-opacity-90 transition whitespace-nowrap">
+                        Copy
+                    </button>
+                </div>
+            </div>
+        }
+    </div>
+
+    <!-- Featured Deals -->
+    <h2 class="text-2xl font-extrabold text-gray-900 mb-6">🍽️ Deal of the Week</h2>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
+        @foreach (var deal in Model.WeeklyDeals)
+        {
+            <div class="bg-white rounded-2xl shadow-lg overflow-hidden group hover:shadow-2xl transition relative">
+                <div class="absolute top-3 right-3 z-10 bg-red-500 text-white font-extrabold text-sm px-3 py-1 rounded-full">
+                    -@deal.DiscountPct%
+                </div>
+                <div class="h-48 overflow-hidden">
+                    <img src="@deal.MenuItem.ImageUrl" alt="@deal.MenuItem.Name"
+                         class="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+                         onerror="this.src='https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400'" />
+                </div>
+                <div class="p-5">
+                    <span class="text-xs font-bold bg-orange-100 text-orange-600 px-2 py-1 rounded-full">@deal.MenuItem.Category</span>
+                    <h3 class="font-bold text-gray-900 text-lg mt-2 mb-1">@deal.MenuItem.Name</h3>
+                    <p class="text-gray-500 text-sm mb-4 line-clamp-2">@deal.MenuItem.Description</p>
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <span class="line-through text-gray-400 text-sm">$@deal.MenuItem.Price.ToString("0.00")</span>
+                            <span class="text-orange-600 font-extrabold text-2xl ml-2">$@deal.DealPrice.ToString("0.00")</span>
+                        </div>
+                        <button onclick="addToCart(@deal.MenuItem.Id, '@Html.Raw(deal.MenuItem.Name.Replace("'","\\'"  ))', @deal.DealPrice.ToString("F2", System.Globalization.CultureInfo.InvariantCulture), '@(deal.MenuItem.ImageUrl??"")')"
+                                class="bg-orange-500 text-white px-4 py-2 rounded-xl text-sm font-semibold hover:bg-orange-700 transition">
+                            + Add
+                        </button>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <!-- Combo Meals -->
+    <h2 class="text-2xl font-extrabold text-gray-900 mb-6">🤝 Combo Meals</h2>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-12">
+        @foreach (var combo in Model.Combos)
+        {
+            <div class="bg-gradient-to-br from-orange-50 to-yellow-50 border border-orange-200 rounded-2xl p-6 hover:shadow-md transition">
+                <div class="flex justify-between items-start mb-4">
+                    <div>
+                        <h3 class="font-extrabold text-xl text-gray-900">@combo.Name</h3>
+                        <p class="text-gray-500 text-sm mt-1">@combo.Description</p>
+                    </div>
+                    <span class="bg-red-500 text-white text-xs font-bold px-2 py-1 rounded-full whitespace-nowrap">Save $@combo.Savings.ToString("0.00")</span>
+                </div>
+                <div class="flex flex-wrap gap-2 mb-4">
+                    @foreach (var item in combo.Includes)
+                    {
+                        <span class="bg-white border border-orange-200 text-orange-700 text-xs font-semibold px-3 py-1 rounded-full">@item</span>
+                    }
+                </div>
+                <div class="flex items-center justify-between">
+                    <div>
+                        <span class="line-through text-gray-400 text-sm">$@combo.OriginalPrice.ToString("0.00")</span>
+                        <span class="text-orange-600 font-extrabold text-2xl ml-2">$@combo.ComboPrice.ToString("0.00")</span>
+                    </div>
+                    <a asp-page="/Menu/Index" class="bg-orange-500 text-white px-5 py-2 rounded-xl font-semibold hover:bg-orange-700 transition text-sm">
+                        Order Combo
+                    </a>
+                </div>
+            </div>
+        }
+    </div>
+
+    <!-- Loyalty Banner -->
+    <div class="bg-gradient-to-r from-purple-600 to-indigo-600 rounded-3xl p-8 text-white text-center">
+        <div class="text-5xl mb-3">👑</div>
+        <h2 class="text-2xl font-extrabold mb-2">BiteLane Loyalty Program</h2>
+        <p class="text-purple-200 mb-6">Earn 1 point for every $1 spent. Redeem 100 points = $5 off your next order.</p>
+        <div class="flex flex-col sm:flex-row gap-4 justify-center">
+            @if (!User.Identity!.IsAuthenticated)
+            {
+                <a asp-page="/Account/Register" class="bg-white text-purple-600 font-extrabold px-6 py-3 rounded-full hover:bg-purple-50 transition">
+                    Join Now — It's Free!
+                </a>
+            }
+            else
+            {
+                <a asp-page="/Orders/Index" class="bg-white text-purple-600 font-extrabold px-6 py-3 rounded-full hover:bg-purple-50 transition">
+                    View My Points
+                </a>
+            }
+        </div>
+    </div>
+</section>
+
+<div id="toast" class="fixed bottom-6 right-6 bg-green-600 text-white px-5 py-3 rounded-xl shadow-lg hidden z-50">✅ Added to cart!</div>
+<div id="copy-toast" class="fixed bottom-6 left-6 bg-gray-800 text-white px-5 py-3 rounded-xl shadow-lg hidden z-50">📋 Copied to clipboard!</div>
+
+@section Scripts {
+<script>
+    // Countdown to midnight
+    function updateTimer() {
+        var now = new Date();
+        var midnight = new Date(now); midnight.setHours(24,0,0,0);
+        var diff = Math.floor((midnight - now) / 1000);
+        var h = Math.floor(diff / 3600), m = Math.floor((diff % 3600) / 60), s = diff % 60;
+        document.getElementById('id-h').textContent = String(h).padStart(2,'0');
+        document.getElementById('id-m').textContent = String(m).padStart(2,'0');
+        document.getElementById('id-s').textContent = String(s).padStart(2,'0');
+    }
+    updateTimer(); setInterval(updateTimer, 1000);
+
+    function copyCode(code, btn) {
+        navigator.clipboard.writeText(code).then(function() {
+            var t = document.getElementById('copy-toast');
+            t.textContent = '📋 ' + code + ' copied!';
+            t.classList.remove('hidden');
+            setTimeout(function() { t.classList.add('hidden'); }, 2500);
+        });
+    }
+
+    function addToCart(id, name, price, imageUrl) {
+        var cart = JSON.parse(localStorage.getItem('cart') || '[]');
+        var ex = cart.find(function(i) { return i.menuItemId === id; });
+        if (ex) { ex.quantity++; } else { cart.push({ menuItemId: id, name: name, price: price, quantity: 1, imageUrl: imageUrl }); }
+        localStorage.setItem('cart', JSON.stringify(cart));
+        var total = cart.reduce(function(s,i){return s+i.quantity;},0);
+        var badge = document.getElementById('cart-count'); badge.textContent=total; badge.classList.remove('hidden');
+        var t = document.getElementById('toast'); t.classList.remove('hidden');
+        setTimeout(function(){t.classList.add('hidden');},2000);
+    }
+</script>
+}

@@ -1,10 +1,132 @@
-﻿@page
+@page
 @model IndexModel
 @{
-    ViewData["Title"] = "Home page";
+    ViewData["Title"] = "Home";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<!-- Hero Section -->
+<section class="relative bg-gradient-to-br from-orange-600 to-orange-800 text-white overflow-hidden">
+    <div class="absolute inset-0 opacity-20 bg-cover bg-center" style="background-image:url('https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1200')"></div>
+    <div class="relative max-w-7xl mx-auto px-4 py-24 sm:py-32 text-center">
+        <h1 class="text-4xl sm:text-6xl font-extrabold mb-6 leading-tight">
+            Taste the Difference<br /><span class="text-orange-200">Every Single Bite</span>
+        </h1>
+        <p class="text-lg sm:text-xl text-orange-100 mb-8 max-w-2xl mx-auto">
+            Fresh ingredients, bold flavours, and lightning-fast delivery straight to your door.
+        </p>
+        <div class="flex flex-col sm:flex-row gap-4 justify-center">
+            <a asp-page="/Menu/Index" class="bg-white text-orange-600 font-bold px-8 py-4 rounded-full text-lg hover:bg-orange-50 transition shadow-lg">
+                Order Now 🍕
+            </a>
+            <a asp-page="/Menu/Index" class="border-2 border-white text-white font-bold px-8 py-4 rounded-full text-lg hover:bg-white hover:text-orange-600 transition">
+                View Menu
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Features Strip -->
+<section class="bg-white border-b border-gray-100">
+    <div class="max-w-7xl mx-auto px-4 py-8 grid grid-cols-1 sm:grid-cols-3 gap-6 text-center">
+        <div class="flex flex-col items-center gap-2">
+            <span class="text-4xl">🚀</span>
+            <h3 class="font-bold text-gray-800">Fast Delivery</h3>
+            <p class="text-gray-500 text-sm">30-minute delivery guarantee</p>
+        </div>
+        <div class="flex flex-col items-center gap-2">
+            <span class="text-4xl">🌿</span>
+            <h3 class="font-bold text-gray-800">Fresh Ingredients</h3>
+            <p class="text-gray-500 text-sm">Sourced locally every morning</p>
+        </div>
+        <div class="flex flex-col items-center gap-2">
+            <span class="text-4xl">⭐</span>
+            <h3 class="font-bold text-gray-800">Top Rated</h3>
+            <p class="text-gray-500 text-sm">4.9 stars from 2,000+ reviews</p>
+        </div>
+    </div>
+</section>
+
+<!-- Featured Items -->
+<section class="max-w-7xl mx-auto px-4 py-16">
+    <div class="text-center mb-10">
+        <h2 class="text-3xl sm:text-4xl font-extrabold text-gray-900">Chef's Favourites</h2>
+        <p class="text-gray-500 mt-2">Our most-loved dishes, handpicked for you</p>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        @foreach (var item in Model.FeaturedItems)
+        {
+            <div class="bg-white rounded-2xl shadow-md hover:shadow-xl transition overflow-hidden group">
+                <div class="relative overflow-hidden h-48">
+                    <img src="@item.ImageUrl" alt="@item.Name"
+                         class="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+                         onerror="this.src='https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400'" />
+                    <span class="absolute top-3 left-3 bg-orange-500 text-white text-xs font-bold px-2 py-1 rounded-full">
+                        @item.Category
+                    </span>
+                </div>
+                <div class="p-4">
+                    <h3 class="font-bold text-gray-800 text-lg mb-1">@item.Name</h3>
+                    <p class="text-gray-500 text-sm mb-3 line-clamp-2">@item.Description</p>
+                    <div class="flex items-center justify-between">
+                        <span class="text-orange-600 font-extrabold text-xl">$@item.Price.ToString("0.00")</span>
+                        <button onclick="addToCart(@item.Id, '@Html.Raw(item.Name.Replace("'", "\\'"))', @item.Price.ToString("F2", System.Globalization.CultureInfo.InvariantCulture), '@(item.ImageUrl ?? "")')"
+                                class="bg-orange-500 text-white px-4 py-2 rounded-xl text-sm font-semibold hover:bg-orange-700 transition">
+                            + Add
+                        </button>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <div class="text-center mt-10">
+        <a asp-page="/Menu/Index" class="inline-block bg-orange-500 text-white font-bold px-8 py-3 rounded-full hover:bg-orange-700 transition text-lg">
+            View Full Menu →
+        </a>
+    </div>
+</section>
+
+<!-- Categories -->
+<section class="bg-orange-50 py-16">
+    <div class="max-w-7xl mx-auto px-4">
+        <h2 class="text-3xl font-extrabold text-gray-900 text-center mb-10">Browse by Category</h2>
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+            @foreach (var cat in new[] { ("Pizza", "🍕"), ("Burgers", "🍔"), ("Salads", "🥗"), ("Desserts", "🍰"), ("Drinks", "🥤") })
+            {
+                <a asp-page="/Menu/Index" asp-route-category="@cat.Item1"
+                   class="bg-white rounded-2xl p-6 text-center shadow hover:shadow-md hover:border-orange-500 border-2 border-transparent transition group cursor-pointer">
+                    <div class="text-4xl mb-2">@cat.Item2</div>
+                    <div class="font-bold text-gray-700 group-hover:text-orange-600 transition">@cat.Item1</div>
+                </a>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- Toast notification -->
+<div id="toast" class="fixed bottom-6 right-6 bg-green-600 text-white px-5 py-3 rounded-xl shadow-lg hidden z-50">
+    ✅ Added to cart!
 </div>
+
+@section Scripts {
+    <script>
+        function addToCart(id, name, price, imageUrl) {
+            var cart = JSON.parse(localStorage.getItem('cart') || '[]');
+            var existing = cart.find(function(i) { return i.menuItemId === id; });
+            if (existing) {
+                existing.quantity++;
+            } else {
+                cart.push({ menuItemId: id, name: name, price: price, quantity: 1, imageUrl: imageUrl });
+            }
+            localStorage.setItem('cart', JSON.stringify(cart));
+            var total = cart.reduce(function(s, i) { return s + i.quantity; }, 0);
+            var badge = document.getElementById('cart-count');
+            badge.textContent = total;
+            badge.classList.remove('hidden');
+            var toast = document.getElementById('toast');
+            toast.classList.remove('hidden');
+            setTimeout(function() { toast.classList.add('hidden'); }, 2000);
+        }
+    </script>
+}

@@ -1,0 +1,73 @@
+@page
+@model Assessment3.Pages.Admin.MenuItems.IndexModel
+@{
+    ViewData["Title"] = "Manage Menu";
+}
+
+<div class="max-w-7xl mx-auto px-4 py-10">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+        <div class="flex items-center gap-4">
+            <a asp-page="/Admin/Index" class="text-orange-500 hover:underline text-sm">← Dashboard</a>
+            <h1 class="text-3xl font-extrabold text-gray-900">Menu Items</h1>
+        </div>
+        <a asp-page="/Admin/MenuItems/Create" class="bg-orange-500 text-white px-6 py-3 rounded-xl font-semibold hover:bg-orange-700 transition flex items-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" /></svg>
+            Add Item
+        </a>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+                <thead class="bg-gray-50 border-b">
+                    <tr class="text-left text-gray-600">
+                        <th class="px-6 py-4">Image</th>
+                        <th class="px-6 py-4">Name</th>
+                        <th class="px-6 py-4">Category</th>
+                        <th class="px-6 py-4">Price</th>
+                        <th class="px-6 py-4">Featured</th>
+                        <th class="px-6 py-4">Available</th>
+                        <th class="px-6 py-4">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100">
+                    @foreach (var item in Model.MenuItems)
+                    {
+                        <tr class="hover:bg-gray-50">
+                            <td class="px-6 py-4">
+                                <img src="@item.ImageUrl" onerror="this.src='https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=100'"
+                                     class="w-12 h-12 rounded-lg object-cover" />
+                            </td>
+                            <td class="px-6 py-4 font-semibold text-gray-800">@item.Name</td>
+                            <td class="px-6 py-4">
+                                <span class="bg-orange-100 text-orange-700 px-2 py-1 rounded-full text-xs font-semibold">@item.Category</span>
+                            </td>
+                            <td class="px-6 py-4 font-bold text-orange-600">$@item.Price.ToString("0.00")</td>
+                            <td class="px-6 py-4">
+                                @if (item.IsFeatured)
+                                { <span class="text-yellow-500 font-bold">⭐ Yes</span> }
+                                else
+                                { <span class="text-gray-400">—</span> }
+                            </td>
+                            <td class="px-6 py-4">
+                                @if (item.IsAvailable)
+                                { <span class="text-green-600 font-semibold">✓ Yes</span> }
+                                else
+                                { <span class="text-red-500 font-semibold">✗ No</span> }
+                            </td>
+                            <td class="px-6 py-4 flex gap-2">
+                                <a asp-page="/Admin/MenuItems/Edit" asp-route-id="@item.Id"
+                                   class="text-blue-500 hover:underline font-semibold">Edit</a>
+                                <form method="post" asp-page-handler="Delete" asp-route-id="@item.Id"
+                                      onsubmit="return confirm('Delete @item.Name?')">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="text-red-500 hover:underline font-semibold">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

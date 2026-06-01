@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:models="clr-namespace:BiteLaneMobile.Models"
+             x:Class="BiteLaneMobile.Pages.MenuPage"
+             Title="Menu"
+             BackgroundColor="#F9FAFB">
+
+    <Grid RowDefinitions="Auto,*">
+
+        <!-- Category Filter -->
+        <ScrollView Grid.Row="0" Orientation="Horizontal"
+                    BackgroundColor="White" Padding="12,8">
+            <HorizontalStackLayout x:Name="CategoryBar" Spacing="8" />
+        </ScrollView>
+
+        <!-- Menu Items -->
+        <Grid Grid.Row="1">
+            <ActivityIndicator x:Name="LoadingIndicator"
+                               IsRunning="True" IsVisible="True"
+                               Color="#E85D04"
+                               VerticalOptions="Center" HorizontalOptions="Center" />
+
+            <CollectionView x:Name="MenuCollection" Margin="12,8">
+                <CollectionView.ItemsLayout>
+                    <GridItemsLayout Orientation="Vertical" Span="2" HorizontalItemSpacing="8" VerticalItemSpacing="8" />
+                </CollectionView.ItemsLayout>
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="models:MenuItemDto">
+                        <Border BackgroundColor="White"
+                                Stroke="#E5E7EB" StrokeThickness="1"
+                                StrokeShape="RoundRectangle 14"
+                                Padding="0">
+                            <VerticalStackLayout>
+                                <!-- Image placeholder (coloured block) -->
+                                <BoxView HeightRequest="110"
+                                         BackgroundColor="#FED7AA"
+                                         CornerRadius="14,14,0,0" />
+                                <VerticalStackLayout Padding="10" Spacing="4">
+                                    <Label Text="{Binding Category}"
+                                           FontSize="10" FontAttributes="Bold"
+                                           TextColor="#E85D04" />
+                                    <Label Text="{Binding Name}"
+                                           FontSize="13" FontAttributes="Bold"
+                                           TextColor="#111827"
+                                           LineBreakMode="WordWrap" MaxLines="2" />
+                                    <Label Text="{Binding PriceFormatted}"
+                                           FontSize="15" FontAttributes="Bold"
+                                           TextColor="#E85D04" />
+                                    <Label Text="{Binding IsAvailable, Converter={StaticResource BoolToAvailConverter}}"
+                                           FontSize="11" TextColor="#9CA3AF" />
+                                </VerticalStackLayout>
+                            </VerticalStackLayout>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </Grid>
+    </Grid>
+</ContentPage>

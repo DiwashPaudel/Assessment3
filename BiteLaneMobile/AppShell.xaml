@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Shell x:Class="BiteLaneMobile.AppShell"
+       xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+       xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+       xmlns:pages="clr-namespace:BiteLaneMobile.Pages"
+       Shell.NavBarHasShadow="True"
+       Shell.BackgroundColor="#FFFFFF"
+       Shell.TitleColor="#E85D04"
+       Shell.ForegroundColor="#E85D04"
+       Title="BiteLane Admin">
+
+    <!-- Login (not in tab bar) -->
+    <ShellContent x:Name="LoginShell"
+                  Title="Login"
+                  Route="LoginPage"
+                  ContentTemplate="{DataTemplate pages:LoginPage}"
+                  Shell.TabBarIsVisible="False" />
+
+    <!-- Tab bar (shown after login) -->
+    <TabBar x:Name="MainTabBar">
+        <ShellContent Title="Orders"
+                      Route="OrdersPage"
+                      ContentTemplate="{DataTemplate pages:OrdersPage}">
+            <ShellContent.Icon>
+                <FontImageSource Glyph="📦" FontFamily="OpenSansRegular" Size="20" />
+            </ShellContent.Icon>
+        </ShellContent>
+        <ShellContent Title="Menu"
+                      Route="MenuPage"
+                      ContentTemplate="{DataTemplate pages:MenuPage}">
+            <ShellContent.Icon>
+                <FontImageSource Glyph="🍕" FontFamily="OpenSansRegular" Size="20" />
+            </ShellContent.Icon>
+        </ShellContent>
+    </TabBar>
+
+</Shell>

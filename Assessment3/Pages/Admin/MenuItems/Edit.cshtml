@@ -1,0 +1,63 @@
+@page "{id:int}"
+@model Assessment3.Pages.Admin.MenuItems.EditModel
+@{
+    ViewData["Title"] = "Edit Menu Item";
+}
+
+<div class="max-w-2xl mx-auto px-4 py-10">
+    <div class="flex items-center gap-4 mb-8">
+        <a asp-page="/Admin/MenuItems/Index" class="text-orange-500 hover:underline text-sm">← Menu Items</a>
+        <h1 class="text-3xl font-extrabold text-gray-900">Edit Menu Item</h1>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow p-8">
+        <form method="post">
+            @Html.AntiForgeryToken()
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+                <div class="sm:col-span-2">
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">Item Name <span class="text-red-500">*</span></label>
+                    <input asp-for="Name" class="w-full border border-gray-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-400" />
+                    <span asp-validation-for="Name" class="text-red-500 text-xs"></span>
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">Category <span class="text-red-500">*</span></label>
+                    <select asp-for="Category" class="w-full border border-gray-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-400">
+                        @foreach (var c in new[] { "Pizza", "Burgers", "Salads", "Sides", "Desserts", "Drinks" })
+                        { <option value="@c">@c</option> }
+                    </select>
+                    <span asp-validation-for="Category" class="text-red-500 text-xs"></span>
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">Price ($) <span class="text-red-500">*</span></label>
+                    <input asp-for="Price" type="number" step="0.01" min="0.01"
+                           class="w-full border border-gray-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-400" />
+                    <span asp-validation-for="Price" class="text-red-500 text-xs"></span>
+                </div>
+                <div class="sm:col-span-2">
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">Description</label>
+                    <textarea asp-for="Description" rows="3"
+                              class="w-full border border-gray-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-400"></textarea>
+                </div>
+                <div class="sm:col-span-2">
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">Image URL</label>
+                    <input asp-for="ImageUrl" class="w-full border border-gray-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-400" />
+                </div>
+                <div class="flex items-center gap-3">
+                    <input asp-for="IsAvailable" type="checkbox" class="w-5 h-5 rounded" />
+                    <label asp-for="IsAvailable" class="text-sm font-semibold text-gray-700">Available</label>
+                </div>
+                <div class="flex items-center gap-3">
+                    <input asp-for="IsFeatured" type="checkbox" class="w-5 h-5 rounded" />
+                    <label asp-for="IsFeatured" class="text-sm font-semibold text-gray-700">Featured on Home</label>
+                </div>
+            </div>
+            <div asp-validation-summary="ModelOnly" class="text-red-500 text-sm mb-4"></div>
+            <div class="flex gap-4">
+                <button type="submit" class="flex-1 bg-orange-500 text-white py-3 rounded-xl font-bold hover:bg-orange-700 transition">Save Changes</button>
+                <a asp-page="/Admin/MenuItems/Index" class="flex-1 text-center border-2 border-gray-300 text-gray-700 py-3 rounded-xl font-bold hover:bg-gray-50 transition">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

@@ -1,0 +1,75 @@
+@page
+@model Assessment3.Pages.Admin.Orders.IndexModel
+@using Assessment3.Models
+@{
+    ViewData["Title"] = "Manage Orders";
+}
+
+<div class="max-w-7xl mx-auto px-4 py-10">
+    <div class="flex items-center gap-4 mb-8">
+        <a asp-page="/Admin/Index" class="text-orange-500 hover:underline text-sm">← Dashboard</a>
+        <h1 class="text-3xl font-extrabold text-gray-900">All Orders</h1>
+    </div>
+
+    <!-- Filter -->
+    <div class="flex flex-wrap gap-2 mb-6">
+        @foreach (var status in new[] { "", "Pending", "Confirmed", "Preparing", "Ready", "Delivered", "Cancelled" })
+        {
+            <a asp-page="/Admin/Orders/Index" asp-route-status="@status"
+               class="px-4 py-2 rounded-full text-sm font-semibold border @(Model.StatusFilter == status ? "bg-orange-500 text-white border-orange-500" : "border-gray-300 text-gray-600 hover:border-orange-400") transition">
+                @(string.IsNullOrEmpty(status) ? "All" : status)
+            </a>
+        }
+    </div>
+
+    <div class="bg-white rounded-2xl shadow overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+                <thead class="bg-gray-50 border-b">
+                    <tr class="text-left text-gray-600">
+                        <th class="px-6 py-4">Order #</th>
+                        <th class="px-6 py-4">Customer</th>
+                        <th class="px-6 py-4">Items</th>
+                        <th class="px-6 py-4">Total</th>
+                        <th class="px-6 py-4">Status</th>
+                        <th class="px-6 py-4">Date</th>
+                        <th class="px-6 py-4">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100">
+                    @foreach (var order in Model.Orders)
+                    {
+                        <tr class="hover:bg-gray-50">
+                            <td class="px-6 py-4 font-bold text-orange-600">#@order.Id</td>
+                            <td class="px-6 py-4">@(order.User?.FullName ?? order.User?.Email ?? "—")</td>
+                            <td class="px-6 py-4">@order.OrderItems.Count items</td>
+                            <td class="px-6 py-4 font-semibold">$@order.TotalAmount.ToString("0.00")</td>
+                            <td class="px-6 py-4">
+                                <form method="post" asp-page-handler="UpdateStatus">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="orderId" value="@order.Id" />
+                                    <select name="status" onchange="this.form.submit()"
+                                            class="border border-gray-300 rounded-lg px-2 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-orange-400">
+                                        @foreach (var s in Enum.GetValues<OrderStatus>())
+                                        {
+                                            <option value="@s" selected="@(order.Status == s)">@s</option>
+                                        }
+                                    </select>
+                                </form>
+                            </td>
+                            <td class="px-6 py-4 text-gray-500">@order.CreatedAt.ToLocalTime().ToString("dd MMM HH:mm")</td>
+                            <td class="px-6 py-4">
+                                <a asp-page="/Orders/Details" asp-route-id="@order.Id"
+                                   class="text-orange-500 hover:underline text-sm font-semibold">View</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        @if (!Model.Orders.Any())
+        {
+            <div class="text-center py-12 text-gray-400">No orders found.</div>
+        }
+    </div>
+</div>

@@ -1,0 +1,92 @@
+@page
+@model Assessment3.Pages.Admin.IndexModel
+@{
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+<div class="max-w-7xl mx-auto px-4 py-10">
+    <h1 class="text-3xl font-extrabold text-gray-900 mb-2">Admin Dashboard</h1>
+    <p class="text-gray-500 mb-8">Manage your restaurant operations</p>
+
+    <!-- Stats Cards -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
+        <div class="bg-white rounded-2xl shadow p-6 text-center">
+            <div class="text-4xl font-extrabold text-orange-500">@Model.TotalOrders</div>
+            <div class="text-gray-600 text-sm mt-1">Total Orders</div>
+        </div>
+        <div class="bg-white rounded-2xl shadow p-6 text-center">
+            <div class="text-4xl font-extrabold text-green-500">$@Model.TotalRevenue.ToString("0.00")</div>
+            <div class="text-gray-600 text-sm mt-1">Total Revenue</div>
+        </div>
+        <div class="bg-white rounded-2xl shadow p-6 text-center">
+            <div class="text-4xl font-extrabold text-blue-500">@Model.PendingOrders</div>
+            <div class="text-gray-600 text-sm mt-1">Pending Orders</div>
+        </div>
+        <div class="bg-white rounded-2xl shadow p-6 text-center">
+            <div class="text-4xl font-extrabold text-purple-500">@Model.TotalMenuItems</div>
+            <div class="text-gray-600 text-sm mt-1">Menu Items</div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-10">
+        <a asp-page="/Admin/Orders/Index" class="bg-orange-500 text-white rounded-2xl p-6 hover:bg-orange-700 transition flex items-center gap-4">
+            <span class="text-4xl">📦</span>
+            <div>
+                <div class="font-bold text-xl">Manage Orders</div>
+                <div class="text-orange-100 text-sm">View and update order statuses</div>
+            </div>
+        </a>
+        <a asp-page="/Admin/MenuItems/Index" class="bg-gray-800 text-white rounded-2xl p-6 hover:bg-gray-900 transition flex items-center gap-4">
+            <span class="text-4xl">🍕</span>
+            <div>
+                <div class="font-bold text-xl">Manage Menu</div>
+                <div class="text-gray-400 text-sm">Add, edit or remove menu items</div>
+            </div>
+        </a>
+    </div>
+
+    <!-- Recent Orders -->
+    <div class="bg-white rounded-2xl shadow p-6">
+        <div class="flex justify-between items-center mb-6">
+            <h2 class="text-xl font-bold text-gray-800">Recent Orders</h2>
+            <a asp-page="/Admin/Orders/Index" class="text-orange-500 text-sm font-semibold hover:underline">View All</a>
+        </div>
+        @if (Model.RecentOrders.Any())
+        {
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm">
+                    <thead>
+                        <tr class="text-left text-gray-500 border-b">
+                            <th class="pb-3 pr-4">Order #</th>
+                            <th class="pb-3 pr-4">Customer</th>
+                            <th class="pb-3 pr-4">Items</th>
+                            <th class="pb-3 pr-4">Total</th>
+                            <th class="pb-3 pr-4">Status</th>
+                            <th class="pb-3">Date</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100">
+                        @foreach (var o in Model.RecentOrders)
+                        {
+                            <tr class="hover:bg-gray-50">
+                                <td class="py-3 pr-4 font-bold text-orange-600">#@o.Id</td>
+                                <td class="py-3 pr-4">@(o.User?.FullName ?? o.User?.Email ?? "—")</td>
+                                <td class="py-3 pr-4">@o.OrderItems.Count</td>
+                                <td class="py-3 pr-4 font-semibold">$@o.TotalAmount.ToString("0.00")</td>
+                                <td class="py-3 pr-4">
+                                    <span class="px-2 py-1 rounded-full text-xs font-semibold bg-yellow-100 text-yellow-800">@o.Status</span>
+                                </td>
+                                <td class="py-3 text-gray-500">@o.CreatedAt.ToLocalTime().ToString("dd MMM HH:mm")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <p class="text-gray-400 text-center py-8">No orders yet.</p>
+        }
+    </div>
+</div>
